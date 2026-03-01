@@ -1,0 +1,423 @@
+{
+  "kind": "coverage_report",
+  "version": "1.0",
+  "generatedAt": "2026-02-28T11:48:34.479Z",
+  "sources": {
+    "buildRequest": true,
+    "implementationPlan": true
+  },
+  "requirements": {
+    "total": 18,
+    "implemented": 17,
+    "items": [
+      {
+        "id": "REQ-1",
+        "summary": "Implement a Motoko backend actor that stores and serves all mock predictive maintenance data: fleet of 22 turbines (T-00 to T-21) with health scores, risk levels, failure probabilities, RUL (remaining useful life in days), sensor readings (gearbox temp, RPM, power efficiency, vibration, phase current, drivetrain ratio, turbulence intensity, reactive power ratio), SHAP feature contributions, maintenance events, financial metrics (savings, cost avoidance, false alarm costs, ROI), and model performance metrics (confusion matrix values, ROC-AUC, PR-AUC). Expose query and update functions to retrieve all data by turbine ID, update turbine status, log maintenance actions, and fetch fleet-level aggregates.",
+        "status": "unknown",
+        "plannedFiles": [],
+        "matchedFiles": []
+      },
+      {
+        "id": "REQ-10",
+        "summary": "Add a Cost-Benefit Analysis Matrix (2x2 scatter/bubble chart) to the Business Impact view. Y-axis is failure probability (low to high), X-axis is failure cost (low to high). Each turbine is a bubble sized by urgency (smaller bubble = more urgent/lower RUL). Quadrants are color-coded: Q1 top-right ACT NOW (red), Q2 top-left SCHEDULE (orange), Q3 bottom-right MONITOR (yellow), Q4 bottom-left ROUTINE (green). Each quadrant shows a label, listed turbine IDs, and recommended action. Hovering a bubble shows turbine details. Clicking navigates to Deep Dive.",
+        "status": "implemented",
+        "plannedFiles": [
+          "frontend/src/components/business/CostBenefitMatrix.tsx"
+        ],
+        "matchedFiles": [
+          "frontend/src/components/business/CostBenefitMatrix.tsx"
+        ]
+      },
+      {
+        "id": "REQ-11",
+        "summary": "Add a Model Validation section to the Business Impact view with three sub-panels: (1) Confusion Matrix displaying TP (2,847), TN (38,291), FP (4,102), FN (0) in a 2x2 grid with derived metrics (Precision 41%, Recall 100%); (2) ROC Curve chart showing model AUC (0.89) vs random classifier diagonal line with an interactive operating point marker; (3) PR Curve chart showing PR-AUC (0.66) with a threshold slider that updates the operating point on both curves.",
+        "status": "implemented",
+        "plannedFiles": [
+          "frontend/src/components/business/ModelValidationSection.tsx",
+          "frontend/src/components/business/ConfusionMatrix.tsx",
+          "frontend/src/components/business/RocCurve.tsx",
+          "frontend/src/components/business/PrCurve.tsx"
+        ],
+        "matchedFiles": [
+          "frontend/src/components/business/ModelValidationSection.tsx"
+        ]
+      },
+      {
+        "id": "REQ-12",
+        "summary": "Implement the Component Analysis dashboard view. Display a component selector (Gearbox, Generator, Blade/Rotor). For Gearbox: render a 30-day temperature trend chart (actual vs expected) with alert threshold lines, a bearing health panel showing high/intermediate/low-speed bearing temperatures, a RUL card (45 days, 75% confidence, replacement cost $450,000), and a degradation rate indicator. For Generator: render stator/rotor temperature trends, phase current balance visualization (L1/L2/L3 bar chart), reactive power trend, and cooling efficiency metric. For Blade/Rotor: render pitch angle deviation gauge, rotor speed consistency chart, aerodynamic efficiency metric, and imbalance detection indicator.",
+        "status": "implemented",
+        "plannedFiles": [
+          "frontend/src/pages/ComponentAnalysis.tsx",
+          "frontend/src/components/component/ComponentSelector.tsx",
+          "frontend/src/components/component/GearboxAnalysis.tsx",
+          "frontend/src/components/component/GeneratorAnalysis.tsx",
+          "frontend/src/components/component/BladeRotorAnalysis.tsx",
+          "frontend/src/components/component/RulCard.tsx"
+        ],
+        "matchedFiles": [
+          "frontend/src/pages/ComponentAnalysis.tsx",
+          "frontend/src/components/component/GearboxAnalysis.tsx",
+          "frontend/src/components/component/GeneratorAnalysis.tsx",
+          "frontend/src/components/component/BladeRotorAnalysis.tsx",
+          "frontend/src/components/component/RulCard.tsx"
+        ]
+      },
+      {
+        "id": "REQ-13",
+        "summary": "Implement the Historical Analytics dashboard view. Render a full-width interactive timeline spanning the last 12 months using Recharts with event markers: red dots for actual failures, yellow for predicted failures, blue for maintenance events, green for model retraining events. Include preset date range buttons (7D, 30D, 90D, 1Y) and a custom date range picker. Implement a brush selector on the timeline for zoom. Display a summary stats panel below the timeline showing event counts per category for the selected range. Include a 'Compare Periods' toggle that adds a comparison overlay in a different line style.",
+        "status": "implemented",
+        "plannedFiles": [
+          "frontend/src/pages/HistoricalAnalytics.tsx",
+          "frontend/src/components/analytics/EventTimeline.tsx",
+          "frontend/src/components/analytics/DateRangeControls.tsx",
+          "frontend/src/components/analytics/EventSummaryPanel.tsx"
+        ],
+        "matchedFiles": [
+          "frontend/src/pages/HistoricalAnalytics.tsx",
+          "frontend/src/components/analytics/EventTimeline.tsx",
+          "frontend/src/components/analytics/DateRangeControls.tsx",
+          "frontend/src/components/analytics/EventSummaryPanel.tsx"
+        ]
+      },
+      {
+        "id": "REQ-14",
+        "summary": "Add an Export & Reporting Center panel to the Historical Analytics view. Display a list of available report types with descriptions: Executive Summary (PDF), Weekly Maintenance Plan (Excel/CSV), Monthly Performance Review, Annual Fleet Health Report, and raw data exports (CSV, JSON). Each report type has a 'Generate' button. Clicking Generate triggers a client-side file download using mock/generated data formatted as a CSV or JSON file. PDF and Excel exports can be simulated as CSV downloads with appropriate filenames. Show a loading spinner during generation and a success toast on completion.",
+        "status": "implemented",
+        "plannedFiles": [
+          "frontend/src/components/analytics/ExportReportingCenter.tsx",
+          "frontend/src/utils/reportGenerators.ts",
+          "frontend/src/utils/fileDownload.ts"
+        ],
+        "matchedFiles": [
+          "frontend/src/components/analytics/ExportReportingCenter.tsx",
+          "frontend/src/utils/reportGenerators.ts",
+          "frontend/src/utils/fileDownload.ts"
+        ]
+      },
+      {
+        "id": "REQ-15",
+        "summary": "Implement a Notification Center panel accessible via the bell icon in the top bar. Render a dropdown panel listing alerts categorized as CRITICAL (red), WARNING (amber), and INFO (blue). Each notification shows turbine ID, issue description, timestamp, and read/unread status. Include Mark All Read, and individual dismiss buttons. Unread count on the bell badge updates in real time as notifications are read. Pre-populate with at least 8 mock notifications reflecting the current fleet state.",
+        "status": "implemented",
+        "plannedFiles": [
+          "frontend/src/components/notifications/NotificationCenter.tsx",
+          "frontend/src/components/notifications/NotificationItem.tsx"
+        ],
+        "matchedFiles": [
+          "frontend/src/components/notifications/NotificationCenter.tsx"
+        ]
+      },
+      {
+        "id": "REQ-16",
+        "summary": "Apply the specified dark industrial visual theme consistently across all views. Use background color #1E1E1E for the app shell and #2A2A2A for cards. Apply the exact status color palette: healthy/positive (#00C853 green), warning (#FF9100 amber), critical (#D50000 red), interactive accents (#2979FF electric blue). Use Montserrat or Roboto Bold for headers, a monospace font (e.g., JetBrains Mono or system monospace) for numerical/data values, and a clean sans-serif for body labels. Add micro-interactions: smooth hover state transitions on cards (scale + shadow), pulsing animation on critical status badges, animated number counters on KPI card load, and subtle slide-in animations for panel content. Support dark/light mode toggle via a button in the top bar.",
+        "status": "implemented",
+        "plannedFiles": [
+          "frontend/src/index.css",
+          "frontend/tailwind.config.js",
+          "frontend/src/contexts/ThemeContext.tsx",
+          "frontend/src/hooks/useCountUp.ts",
+          "frontend/src/App.tsx"
+        ],
+        "matchedFiles": [
+          "frontend/src/index.css",
+          "frontend/tailwind.config.js",
+          "frontend/src/contexts/ThemeContext.tsx",
+          "frontend/src/hooks/useCountUp.ts",
+          "frontend/src/App.tsx"
+        ]
+      },
+      {
+        "id": "REQ-17",
+        "summary": "Ensure the dashboard layout is responsive for tablet viewports (768px–1024px). On tablet: collapse the sidebar to icon-only mode with tooltip labels, the KPI row shows 2 cards per row instead of 4, the sensor grid collapses to 2 columns, and time-series chart panels stack vertically. All interactive elements must remain usable with touch input (minimum 44px tap targets). The risk priority queue collapses to a bottom drawer toggled by a floating action button.",
+        "status": "implemented",
+        "plannedFiles": [
+          "frontend/src/index.css",
+          "frontend/src/components/layout/Sidebar.tsx",
+          "frontend/src/components/fleet/RiskPriorityQueue.tsx"
+        ],
+        "matchedFiles": [
+          "frontend/src/index.css",
+          "frontend/src/components/layout/Sidebar.tsx",
+          "frontend/src/components/fleet/RiskPriorityQueue.tsx"
+        ]
+      },
+      {
+        "id": "REQ-18",
+        "summary": "Generate a dark industrial hero/background image for the dashboard: a dramatic bird's-eye view of an offshore wind farm at twilight with glowing turbines and data overlay elements, evoking a high-tech command center aesthetic. Use this as the Fleet Overview map panel background.",
+        "status": "implemented",
+        "plannedFiles": [
+          "frontend/src/components/fleet/WindFarmMap.tsx"
+        ],
+        "matchedFiles": [
+          "frontend/src/components/fleet/WindFarmMap.tsx"
+        ]
+      },
+      {
+        "id": "REQ-2",
+        "summary": "Build a multi-level React frontend application with a persistent dark-theme navigation sidebar and top bar. Navigation must support five dashboard views: Fleet Overview, Turbine Deep Dive, Business Impact, Component Analysis, and Historical Analytics. The top bar must display a live pulsing green status dot, current date/time (updated every second), a 'Last Model Update' timestamp, and a notification bell icon with an unread counter badge. Include a global search input with autocomplete for turbine IDs.",
+        "status": "implemented",
+        "plannedFiles": [
+          "frontend/src/App.tsx",
+          "frontend/src/components/layout/DashboardLayout.tsx",
+          "frontend/src/components/layout/Sidebar.tsx",
+          "frontend/src/components/layout/TopBar.tsx",
+          "frontend/src/hooks/useLiveClock.ts",
+          "frontend/src/contexts/NotificationContext.tsx"
+        ],
+        "matchedFiles": [
+          "frontend/src/App.tsx",
+          "frontend/src/components/layout/DashboardLayout.tsx",
+          "frontend/src/components/layout/Sidebar.tsx",
+          "frontend/src/components/layout/TopBar.tsx",
+          "frontend/src/hooks/useLiveClock.ts",
+          "frontend/src/contexts/NotificationContext.tsx"
+        ]
+      },
+      {
+        "id": "REQ-3",
+        "summary": "Implement the Fleet Overview dashboard as the default landing view. Include four KPI cards in a top row: (1) Fleet Health Overall showing average health score with gauge and trend indicator; (2) Turbines at Risk showing critical/warning/healthy counts as color-coded animated counters; (3) Predicted Failures Next 30 Days showing count and average confidence with a mini calendar heatmap; (4) Maintenance Economics showing projected YTD savings ($3.7B), ROI gauge (340%), and a sparkline trend. Below the KPIs, render an interactive wind farm layout map using SVG/Canvas (not external map services) where each turbine is represented as a positioned marker color-coded by health status (green/amber/red). Hovering a marker shows a popup card with turbine ID, health score, risk level, failure probability, days to failure, top issue, and recommended action. Clicking a marker navigates to that turbine's Deep Dive view.",
+        "status": "implemented",
+        "plannedFiles": [
+          "frontend/src/pages/FleetOverview.tsx",
+          "frontend/src/components/fleet/KpiCardGrid.tsx",
+          "frontend/src/components/fleet/WindFarmMap.tsx",
+          "frontend/src/components/fleet/TurbineMarker.tsx",
+          "frontend/src/components/fleet/TurbinePopupCard.tsx"
+        ],
+        "matchedFiles": [
+          "frontend/src/pages/FleetOverview.tsx",
+          "frontend/src/components/fleet/KpiCardGrid.tsx",
+          "frontend/src/components/fleet/WindFarmMap.tsx",
+          "frontend/src/components/fleet/TurbinePopupCard.tsx"
+        ]
+      },
+      {
+        "id": "REQ-4",
+        "summary": "Add a Risk Priority Queue panel on the Fleet Overview view (right column). Display turbines sorted by urgency with card entries showing turbine ID, status badge (CRITICAL/WARNING/MONITOR), health score with 6-hour change, failure probability, estimated RUL, primary issue, confidence level, SHAP insight bullet points, and three action buttons: Schedule Now, Investigate (navigates to turbine detail), and Dismiss. Dismissed cards are removed from the queue for the session. Show separate sections for CRITICAL and WARNING categories with a header '🚨 ACTION REQUIRED - NEXT 24 HOURS'.",
+        "status": "implemented",
+        "plannedFiles": [
+          "frontend/src/components/fleet/RiskPriorityQueue.tsx",
+          "frontend/src/components/fleet/PriorityTurbineCard.tsx"
+        ],
+        "matchedFiles": [
+          "frontend/src/components/fleet/RiskPriorityQueue.tsx"
+        ]
+      },
+      {
+        "id": "REQ-5",
+        "summary": "Implement the Turbine Deep Dive dashboard view. Include a turbine selector (dropdown listing T-00 to T-21). Render a quick stats bar showing current status badge, health score mini-gauge, power output, wind speed, ambient temperature, days since last maintenance, and next scheduled maintenance date. Below that, display three linked time-series chart panels using Recharts: (A) Health Score Timeline over 30 days with colored background zones for healthy/warning/critical regions, fleet average overlay, maintenance event annotations, and a brush zoom selector; (B) Failure Probability Timeline as a filled area chart with a 0.038 threshold line, confidence interval shading, and dual Y-axis with health score; (C) RUL Prediction Timeline as a step-down line chart with confidence bands and 7d/14d/30d milestone markers.",
+        "status": "implemented",
+        "plannedFiles": [
+          "frontend/src/pages/TurbineDeepDive.tsx",
+          "frontend/src/components/turbine/TurbineSelector.tsx",
+          "frontend/src/components/turbine/QuickStatsBar.tsx",
+          "frontend/src/components/turbine/HealthScoreChart.tsx",
+          "frontend/src/components/turbine/FailureProbabilityChart.tsx",
+          "frontend/src/components/turbine/RulPredictionChart.tsx"
+        ],
+        "matchedFiles": [
+          "frontend/src/pages/TurbineDeepDive.tsx",
+          "frontend/src/components/turbine/QuickStatsBar.tsx",
+          "frontend/src/components/turbine/HealthScoreChart.tsx",
+          "frontend/src/components/turbine/FailureProbabilityChart.tsx",
+          "frontend/src/components/turbine/RulPredictionChart.tsx"
+        ]
+      },
+      {
+        "id": "REQ-6",
+        "summary": "Add a 3x3 sensor grid to the Turbine Deep Dive view displaying 9 sensor cards: Gearbox Temperature, Generator RPM, Power Efficiency, Vibration Level, Phase Current Imbalance, Drivetrain Ratio, Turbulence Intensity, Reactive Power Ratio, and Overall Health Indicator. Each card must show the current value, baseline/expected value, deviation or delta, a 24-hour sparkline mini-chart, and a color-coded status badge (CRITICAL/WARNING/MONITOR/NORMAL). Clicking a sensor card navigates to the Component Analysis view filtered to that component.",
+        "status": "implemented",
+        "plannedFiles": [
+          "frontend/src/components/turbine/SensorGrid.tsx",
+          "frontend/src/components/turbine/SensorCard.tsx"
+        ],
+        "matchedFiles": [
+          "frontend/src/components/turbine/SensorGrid.tsx",
+          "frontend/src/components/turbine/SensorCard.tsx"
+        ]
+      },
+      {
+        "id": "REQ-7",
+        "summary": "Add a SHAP Explanation Panel to the Turbine Deep Dive view below the sensor grid. Render a horizontal waterfall bar chart showing base value (0.15 fleet average), final prediction value (e.g., 0.82 for T-10), and the top 10 feature contributions as colored bars (red for positive/risk-increasing, blue for negative/risk-decreasing). Below the chart, render human-readable translations of the top features as bullet points (e.g., 'Gearbox is 13°C hotter than normal'). Include a feature importance bar chart as a secondary visualization.",
+        "status": "implemented",
+        "plannedFiles": [
+          "frontend/src/components/turbine/ShapExplanationPanel.tsx",
+          "frontend/src/components/turbine/ShapWaterfallChart.tsx",
+          "frontend/src/components/turbine/FeatureImportanceChart.tsx"
+        ],
+        "matchedFiles": [
+          "frontend/src/components/turbine/ShapExplanationPanel.tsx"
+        ]
+      },
+      {
+        "id": "REQ-8",
+        "summary": "Add a Maintenance Recommendations panel to the Turbine Deep Dive view. Display three prioritized action groups: Priority 1 (within 24 hours), Priority 2 (within 7 days), and Priority 3 (next scheduled maintenance). Each group shows a list of action items with estimated time. Include a Required Parts section listing parts with availability status (In Stock / Order Needed / Available). Render a 'Schedule Now' button that marks the maintenance as scheduled in session state and updates the turbine's status badge.",
+        "status": "implemented",
+        "plannedFiles": [
+          "frontend/src/components/turbine/MaintenanceRecommendationsPanel.tsx",
+          "frontend/src/components/turbine/ActionPriorityGroup.tsx"
+        ],
+        "matchedFiles": [
+          "frontend/src/components/turbine/MaintenanceRecommendationsPanel.tsx"
+        ]
+      },
+      {
+        "id": "REQ-9",
+        "summary": "Implement the Business Impact dashboard view with four top-row metric cards: (1) Savings Realized showing monthly ($124.5M), quarterly ($389.2M), and YTD ($3.7B) values with an upward sparkline; (2) Cost Avoidance Breakdown with a donut chart showing savings by component (Gearbox $1.2B, Blade $890M, Generator $650M, Other $960M); (3) False Alarm Cost showing total alarms (113,409), total cost ($226.8M), and a downward trend indicator; (4) ROI Metrics showing development cost, net savings, ROI percentage (52,757%), and payback period. Below, render an interactive bar chart of 'Savings Contribution by Turbine' (turbines on X-axis, savings in millions on Y-axis) with hover tooltips, color gradient from high to low, and stacked bars by component type.",
+        "status": "implemented",
+        "plannedFiles": [
+          "frontend/src/pages/BusinessImpact.tsx",
+          "frontend/src/components/business/FinancialMetricCards.tsx",
+          "frontend/src/components/business/SavingsByTurbineChart.tsx"
+        ],
+        "matchedFiles": [
+          "frontend/src/pages/BusinessImpact.tsx",
+          "frontend/src/components/business/FinancialMetricCards.tsx",
+          "frontend/src/components/business/SavingsByTurbineChart.tsx"
+        ]
+      }
+    ]
+  },
+  "changedFiles": [
+    "backend/authorization/MixinAuthorization.mo",
+    "backend/authorization/access-control.mo",
+    "backend/main.mo",
+    "build-request.json",
+    "build-template/Dockerfile",
+    "build-template/LICENSE",
+    "build-template/README.md",
+    "build-template/deploy.sh",
+    "build-template/icp.yaml",
+    "build-template/package.json",
+    "build-template/pnpm-lock.yaml",
+    "build-template/pnpm-workspace.yaml",
+    "build-template/scripts/prune-unused-images.js",
+    "build-template/scripts/resize-images.js",
+    "build-template/src/backend/canister.yaml",
+    "build-template/src/backend/system-idl/aaaaa-aa.did",
+    "build-template/src/frontend/canister.yaml",
+    "build-template/src/frontend/components.json",
+    "build-template/src/frontend/env.json",
+    "build-template/src/frontend/eslint-rules/no-bigint-in-query-keys.js",
+    "build-template/src/frontend/eslint-rules/require-internet-identity-provider.js",
+    "build-template/src/frontend/eslint.config.js",
+    "build-template/src/frontend/package.json",
+    "build-template/src/frontend/postcss.config.js",
+    "build-template/src/frontend/src/components/ui/accordion.tsx",
+    "build-template/src/frontend/src/components/ui/alert-dialog.tsx",
+    "build-template/src/frontend/src/components/ui/alert.tsx",
+    "build-template/src/frontend/src/components/ui/aspect-ratio.tsx",
+    "build-template/src/frontend/src/components/ui/avatar.tsx",
+    "build-template/src/frontend/src/components/ui/badge.tsx",
+    "build-template/src/frontend/src/components/ui/breadcrumb.tsx",
+    "build-template/src/frontend/src/components/ui/button.tsx",
+    "build-template/src/frontend/src/components/ui/calendar.tsx",
+    "build-template/src/frontend/src/components/ui/card.tsx",
+    "build-template/src/frontend/src/components/ui/carousel.tsx",
+    "build-template/src/frontend/src/components/ui/chart.tsx",
+    "build-template/src/frontend/src/components/ui/checkbox.tsx",
+    "build-template/src/frontend/src/components/ui/collapsible.tsx",
+    "build-template/src/frontend/src/components/ui/command.tsx",
+    "build-template/src/frontend/src/components/ui/context-menu.tsx",
+    "build-template/src/frontend/src/components/ui/dialog.tsx",
+    "build-template/src/frontend/src/components/ui/drawer.tsx",
+    "build-template/src/frontend/src/components/ui/dropdown-menu.tsx",
+    "build-template/src/frontend/src/components/ui/form.tsx",
+    "build-template/src/frontend/src/components/ui/hover-card.tsx",
+    "build-template/src/frontend/src/components/ui/input-otp.tsx",
+    "build-template/src/frontend/src/components/ui/input.tsx",
+    "build-template/src/frontend/src/components/ui/label.tsx",
+    "build-template/src/frontend/src/components/ui/menubar.tsx",
+    "build-template/src/frontend/src/components/ui/navigation-menu.tsx",
+    "build-template/src/frontend/src/components/ui/pagination.tsx",
+    "build-template/src/frontend/src/components/ui/popover.tsx",
+    "build-template/src/frontend/src/components/ui/progress.tsx",
+    "build-template/src/frontend/src/components/ui/radio-group.tsx",
+    "build-template/src/frontend/src/components/ui/resizable.tsx",
+    "build-template/src/frontend/src/components/ui/scroll-area.tsx",
+    "build-template/src/frontend/src/components/ui/select.tsx",
+    "build-template/src/frontend/src/components/ui/separator.tsx",
+    "build-template/src/frontend/src/components/ui/sheet.tsx",
+    "build-template/src/frontend/src/components/ui/sidebar.tsx",
+    "build-template/src/frontend/src/components/ui/skeleton.tsx",
+    "build-template/src/frontend/src/components/ui/slider.tsx",
+    "build-template/src/frontend/src/components/ui/sonner.tsx",
+    "build-template/src/frontend/src/components/ui/switch.tsx",
+    "build-template/src/frontend/src/components/ui/table.tsx",
+    "build-template/src/frontend/src/components/ui/tabs.tsx",
+    "build-template/src/frontend/src/components/ui/textarea.tsx",
+    "build-template/src/frontend/src/components/ui/toggle-group.tsx",
+    "build-template/src/frontend/src/components/ui/toggle.tsx",
+    "build-template/src/frontend/src/components/ui/tooltip.tsx",
+    "build-template/src/frontend/src/hooks/use-mobile.tsx",
+    "build-template/src/frontend/src/lib/utils.ts",
+    "build-template/src/frontend/tsconfig.json",
+    "build-template/src/frontend/vite.config.js",
+    "build-template/tsconfig.json",
+    "caffeine.lock.json",
+    "feature_evidence.json",
+    "frontend-file-summaries.txt",
+    "frontend-implementation-plan.json",
+    "frontend/index.css",
+    "frontend/index.html",
+    "frontend/public/assets/generated/wind-farm-hero.dim_1600x900.png",
+    "frontend/src/App.tsx",
+    "frontend/src/backend.d.ts",
+    "frontend/src/backend.ts",
+    "frontend/src/components/analytics/DateRangeControls.tsx",
+    "frontend/src/components/analytics/EventSummaryPanel.tsx",
+    "frontend/src/components/analytics/EventTimeline.tsx",
+    "frontend/src/components/analytics/ExportReportingCenter.tsx",
+    "frontend/src/components/business/CostBenefitMatrix.tsx",
+    "frontend/src/components/business/FinancialMetricCards.tsx",
+    "frontend/src/components/business/ModelValidationSection.tsx",
+    "frontend/src/components/business/SavingsByTurbineChart.tsx",
+    "frontend/src/components/component/BladeRotorAnalysis.tsx",
+    "frontend/src/components/component/GearboxAnalysis.tsx",
+    "frontend/src/components/component/GeneratorAnalysis.tsx",
+    "frontend/src/components/component/RulCard.tsx",
+    "frontend/src/components/fleet/KpiCardGrid.tsx",
+    "frontend/src/components/fleet/RiskPriorityQueue.tsx",
+    "frontend/src/components/fleet/TurbinePopupCard.tsx",
+    "frontend/src/components/fleet/WindFarmMap.tsx",
+    "frontend/src/components/layout/DashboardLayout.tsx",
+    "frontend/src/components/layout/Sidebar.tsx",
+    "frontend/src/components/layout/TopBar.tsx",
+    "frontend/src/components/notifications/NotificationCenter.tsx",
+    "frontend/src/components/turbine/FailureProbabilityChart.tsx",
+    "frontend/src/components/turbine/HealthScoreChart.tsx",
+    "frontend/src/components/turbine/MaintenanceRecommendationsPanel.tsx",
+    "frontend/src/components/turbine/QuickStatsBar.tsx",
+    "frontend/src/components/turbine/RulPredictionChart.tsx",
+    "frontend/src/components/turbine/SensorCard.tsx",
+    "frontend/src/components/turbine/SensorGrid.tsx",
+    "frontend/src/components/turbine/ShapExplanationPanel.tsx",
+    "frontend/src/config.ts",
+    "frontend/src/contexts/NotificationContext.tsx",
+    "frontend/src/contexts/ThemeContext.tsx",
+    "frontend/src/declarations/backend.did.d.ts",
+    "frontend/src/declarations/backend.did.js",
+    "frontend/src/hooks/useActor.ts",
+    "frontend/src/hooks/useCountUp.ts",
+    "frontend/src/hooks/useInternetIdentity.ts",
+    "frontend/src/hooks/useLiveClock.ts",
+    "frontend/src/hooks/useQueries.ts",
+    "frontend/src/index.css",
+    "frontend/src/lib/mockData.ts",
+    "frontend/src/main.tsx",
+    "frontend/src/pages/BusinessImpact.tsx",
+    "frontend/src/pages/ComponentAnalysis.tsx",
+    "frontend/src/pages/FleetOverview.tsx",
+    "frontend/src/pages/HistoricalAnalytics.tsx",
+    "frontend/src/pages/TurbineDeepDive.tsx",
+    "frontend/src/ui-summary.json",
+    "frontend/src/utils/StorageClient.ts",
+    "frontend/src/utils/fileDownload.ts",
+    "frontend/src/utils/reportGenerators.ts",
+    "frontend/src/utils/urlParams.ts",
+    "frontend/tailwind.config.js",
+    "project_state.json",
+    "scratch/component-selection.json",
+    "spec.md",
+    "spec_vs_diff_report.json"
+  ]
+}

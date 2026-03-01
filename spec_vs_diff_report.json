@@ -1,0 +1,271 @@
+{
+  "kind": "spec_vs_diff_report",
+  "version": "1.0",
+  "generatedAt": "2026-02-28T11:48:34.473Z",
+  "summary": "The diff implements a substantial portion of the build request, including the Motoko backend actor, React frontend with routing, all five dashboard views, most chart components, the SVG wind farm map, notification system, export/reporting, and dark theme. However, several specific requirements and acceptance criteria are either missing or only partially implemented based on the truncated diff evidence.",
+  "missing_requirements": [
+    {
+      "requirement": "Motoko backend must store all 22 turbines (T-00 to T-21) with pre-populated mock data including all sensor fields, SHAP contributions, financial metrics, and model performance metrics.",
+      "reason": "backend/main.mo shows turbines = Map.empty<Text, TurbineMetrics>() and an initializeTurbine function requiring admin calls, but no pre-populated data array or initialization block seeding all 22 turbines with mock values is visible.",
+      "evidence": [
+        "backend/main.mo"
+      ]
+    },
+    {
+      "id": "REQ-1",
+      "requirement": "Financial metrics queryable (monthly, quarterly, YTD savings; breakdown by component) and model performance metrics (TP, TN, FP, FN, AUC) stored and retrievable via backend query functions.",
+      "reason": "The FleetMetrics type in main.mo has totalSavings/costAvoidance/roi but no monthly/quarterly/YTD breakdown fields or per-component breakdown. No dedicated query functions for financial metrics or model performance are visible in the truncated diff.",
+      "evidence": [
+        "backend/main.mo"
+      ]
+    },
+    {
+      "id": "REQ-2",
+      "requirement": "Global search input with autocomplete for turbine IDs in the top bar.",
+      "reason": "TopBar component is referenced in DashboardLayout but its implementation file is not present in the shown diff files (listed as omitted). Cannot confirm autocomplete search is implemented.",
+      "evidence": [
+        "frontend/src/components/layout/DashboardLayout.tsx"
+      ]
+    },
+    {
+      "id": "REQ-3",
+      "requirement": "Mini calendar heatmap inside the Predicted Failures Next 30 Days KPI card.",
+      "reason": "KpiCardGrid.tsx is truncated and the PredictedFailuresCard sub-component content is not visible. No dedicated calendar heatmap component is listed among the added files.",
+      "evidence": [
+        "frontend/src/components/fleet/KpiCardGrid.tsx"
+      ]
+    },
+    {
+      "id": "REQ-4",
+      "requirement": "Risk Priority Queue cards must show 6-hour health score change and confidence level fields.",
+      "reason": "RiskPriorityQueue.tsx shows health score and failure probability but no 6-hour change delta or confidence level field is visible in the truncated card stats grid.",
+      "evidence": [
+        "frontend/src/components/fleet/RiskPriorityQueue.tsx"
+      ]
+    },
+    {
+      "id": "REQ-4",
+      "requirement": "Separate sections with header ACTION REQUIRED - NEXT 24 HOURS for CRITICAL and WARNING categories in the Risk Priority Queue.",
+      "reason": "RiskPriorityQueue.tsx is truncated; the section header text and CRITICAL/WARNING separation structure are not confirmed visible in the shown portion.",
+      "evidence": [
+        "frontend/src/components/fleet/RiskPriorityQueue.tsx"
+      ]
+    },
+    {
+      "id": "REQ-5",
+      "requirement": "Three linked/synced time-series chart panels (Health Score, Failure Probability, RUL) with brush zoom that pans all three charts in sync.",
+      "reason": "TurbineDeepDive page and its chart components are listed as omitted from the diff. Cannot confirm linked brush sync across all three charts.",
+      "evidence": []
+    },
+    {
+      "id": "REQ-5",
+      "requirement": "Health Score Timeline with colored background zones for healthy/warning/critical regions, maintenance event annotations, and fleet average overlay.",
+      "reason": "TurbineDeepDive and its chart sub-components are in omitted files; cannot confirm these specific features.",
+      "evidence": []
+    },
+    {
+      "id": "REQ-5",
+      "requirement": "Failure Probability Timeline with dual Y-axis (health score) and confidence interval shading.",
+      "reason": "Chart implementation files are omitted from the diff summary.",
+      "evidence": []
+    },
+    {
+      "id": "REQ-5",
+      "requirement": "RUL Prediction Timeline as a step-down line chart with confidence bands and 7d/14d/30d milestone markers.",
+      "reason": "Chart implementation files are omitted from the diff summary.",
+      "evidence": []
+    },
+    {
+      "id": "REQ-6",
+      "requirement": "Clicking a sensor card navigates to the Component Analysis view filtered to that specific component.",
+      "reason": "Sensor grid component files are in omitted files; cannot confirm click-navigation to filtered Component Analysis view.",
+      "evidence": []
+    },
+    {
+      "id": "REQ-7",
+      "requirement": "SHAP Explanation Panel with horizontal waterfall bar chart showing base value, top 10 feature contributions as colored bars, human-readable bullet translations, and a secondary feature importance bar chart.",
+      "reason": "SHAP panel component is not listed among the added files shown in the diff; it may be in omitted files but cannot be confirmed.",
+      "evidence": []
+    },
+    {
+      "id": "REQ-8",
+      "requirement": "Maintenance Recommendations panel with three priority groups, Required Parts section with availability status, and Schedule Now button that updates turbine status badge.",
+      "reason": "MaintenanceRecommendations component is not listed among the shown added files; may be in omitted files but cannot be confirmed.",
+      "evidence": []
+    },
+    {
+      "id": "REQ-9",
+      "requirement": "Savings Realized card must include an upward sparkline trend visualization.",
+      "reason": "FinancialMetricCards.tsx SavingsCard shows monthly/quarterly/YTD values and a TrendingUp icon but no sparkline chart component is rendered.",
+      "evidence": [
+        "frontend/src/components/business/FinancialMetricCards.tsx"
+      ]
+    },
+    {
+      "id": "REQ-9",
+      "requirement": "Savings by Turbine bar chart must have stacked bars by component type.",
+      "reason": "SavingsByTurbineChart.tsx shows a single Bar with Cell color but no stacked bars by component (Gearbox/Blade/Generator/Other) are implemented.",
+      "evidence": [
+        "frontend/src/components/business/SavingsByTurbineChart.tsx"
+      ]
+    },
+    {
+      "id": "REQ-10",
+      "requirement": "Cost-Benefit Analysis Matrix quadrants must list turbine IDs within each quadrant and show a recommended action text per quadrant.",
+      "reason": "CostBenefitMatrix.tsx shows quadrant color labels but no turbine ID listing or recommended action text per quadrant is visible.",
+      "evidence": [
+        "frontend/src/components/business/CostBenefitMatrix.tsx"
+      ]
+    },
+    {
+      "id": "REQ-10",
+      "requirement": "Quadrant boundaries must be visible with dashed lines (ReferenceLine at midpoint).",
+      "reason": "CostBenefitMatrix.tsx uses ScatterChart with CartesianGrid but no ReferenceLine at the 50% midpoints for quadrant dividers is shown.",
+      "evidence": [
+        "frontend/src/components/business/CostBenefitMatrix.tsx"
+      ]
+    },
+    {
+      "id": "REQ-12",
+      "requirement": "Generator view: reactive power trend chart and cooling efficiency metric.",
+      "reason": "GeneratorAnalysis.tsx is truncated; reactive power trend and cooling efficiency metric are not confirmed in the visible portion.",
+      "evidence": [
+        "frontend/src/components/component/GeneratorAnalysis.tsx"
+      ]
+    },
+    {
+      "id": "REQ-12",
+      "requirement": "Blade/Rotor view: pitch angle deviation gauge visualization.",
+      "reason": "BladeRotorAnalysis.tsx shows pitchDeviation as a text value but no gauge/dial visualization component is implemented.",
+      "evidence": [
+        "frontend/src/components/component/BladeRotorAnalysis.tsx"
+      ]
+    },
+    {
+      "id": "REQ-13",
+      "requirement": "Historical Analytics timeline must include a brush selector for zoom that updates the summary stats panel.",
+      "reason": "EventTimeline.tsx uses ScatterChart with no Brush component visible. A brush/zoom selector is not implemented in the timeline.",
+      "evidence": [
+        "frontend/src/components/analytics/EventTimeline.tsx"
+      ]
+    },
+    {
+      "id": "REQ-15",
+      "requirement": "Clicking a notification navigates to the relevant turbine view.",
+      "reason": "NotificationCenter/bell dropdown component files are in omitted files; click-navigation behavior cannot be confirmed.",
+      "evidence": []
+    },
+    {
+      "id": "REQ-16",
+      "requirement": "Dark/light mode toggle button in the top bar that switches theme across all components.",
+      "reason": "ThemeContext is referenced in App.tsx but the TopBar implementation is in omitted files and ThemeContext implementation cannot be confirmed.",
+      "evidence": [
+        "frontend/src/App.tsx"
+      ]
+    },
+    {
+      "id": "REQ-17",
+      "requirement": "On tablet (768px-1024px): risk priority queue collapses to a bottom drawer toggled by a floating action button.",
+      "reason": "RiskPriorityQueue.tsx shows a standard panel with no floating action button or bottom drawer implementation visible.",
+      "evidence": [
+        "frontend/src/components/fleet/RiskPriorityQueue.tsx"
+      ]
+    },
+    {
+      "id": "REQ-17",
+      "requirement": "Sidebar collapses to icon-only mode automatically at 768px viewport via responsive CSS breakpoint.",
+      "reason": "Sidebar.tsx has a manual collapse toggle button but no CSS media query or responsive breakpoint that auto-collapses at 768px is visible.",
+      "evidence": [
+        "frontend/src/components/layout/Sidebar.tsx"
+      ]
+    },
+    {
+      "id": "REQ-18",
+      "requirement": "The wind farm hero image (wind-farm-hero.dim_1600x900.png) must be generated and present as an asset file.",
+      "reason": "WindFarmMap.tsx references /assets/generated/wind-farm-hero.dim_1600x900.png but no image file is listed in the added files diff.",
+      "evidence": [
+        "frontend/src/components/fleet/WindFarmMap.tsx"
+      ]
+    }
+  ],
+  "hallucinated_features": [
+    {
+      "description": "User profile management system with getCallerUserProfile, getUserProfile, and saveCallerUserProfile functions in the Motoko backend.",
+      "reason": "No user profile management system was requested in the build requirements. The backend was only required to store and serve turbine predictive maintenance data.",
+      "evidence": [
+        "backend/main.mo"
+      ]
+    },
+    {
+      "description": "Role-based access control (RBAC) system with AccessControl and MixinAuthorization modules in the Motoko backend, including admin role checks gating all turbine management functions.",
+      "reason": "No access control, RBAC, or admin/user role system was specified in the build requirements. Authentication was listed as out of scope unless Internet Identity was needed.",
+      "evidence": [
+        "backend/main.mo"
+      ]
+    },
+    {
+      "description": "SHAP Values Export as a sixth report type in the Export and Reporting Center.",
+      "reason": "REQ-14 specifies exactly five report types: Executive Summary, Weekly Maintenance Plan, Monthly Performance Review, Annual Fleet Health Report, and raw data exports (CSV, JSON). A SHAP Values Export was not requested.",
+      "evidence": [
+        "frontend/src/components/analytics/ExportReportingCenter.tsx"
+      ]
+    }
+  ],
+  "confidence": 0.52,
+  "changed_files": [
+    "all_files_summary.json",
+    "backend/main.mo",
+    "frontend-file-summaries.txt",
+    "frontend/index.css",
+    "frontend/index.html",
+    "frontend/src/App.tsx",
+    "frontend/src/components/analytics/DateRangeControls.tsx",
+    "frontend/src/components/analytics/EventSummaryPanel.tsx",
+    "frontend/src/components/analytics/EventTimeline.tsx",
+    "frontend/src/components/analytics/ExportReportingCenter.tsx",
+    "frontend/src/components/business/CostBenefitMatrix.tsx",
+    "frontend/src/components/business/FinancialMetricCards.tsx",
+    "frontend/src/components/business/ModelValidationSection.tsx",
+    "frontend/src/components/business/SavingsByTurbineChart.tsx",
+    "frontend/src/components/component/BladeRotorAnalysis.tsx",
+    "frontend/src/components/component/GearboxAnalysis.tsx",
+    "frontend/src/components/component/GeneratorAnalysis.tsx",
+    "frontend/src/components/component/RulCard.tsx",
+    "frontend/src/components/fleet/KpiCardGrid.tsx",
+    "frontend/src/components/fleet/RiskPriorityQueue.tsx",
+    "frontend/src/components/fleet/TurbinePopupCard.tsx",
+    "frontend/src/components/fleet/WindFarmMap.tsx",
+    "frontend/src/components/layout/DashboardLayout.tsx",
+    "frontend/src/components/layout/Sidebar.tsx",
+    "frontend/src/components/layout/TopBar.tsx",
+    "frontend/src/components/notifications/NotificationCenter.tsx",
+    "frontend/src/components/turbine/FailureProbabilityChart.tsx",
+    "frontend/src/components/turbine/HealthScoreChart.tsx",
+    "frontend/src/components/turbine/MaintenanceRecommendationsPanel.tsx",
+    "frontend/src/components/turbine/QuickStatsBar.tsx",
+    "frontend/src/components/turbine/RulPredictionChart.tsx",
+    "frontend/src/components/turbine/SensorCard.tsx",
+    "frontend/src/components/turbine/SensorGrid.tsx",
+    "frontend/src/components/turbine/ShapExplanationPanel.tsx",
+    "frontend/src/contexts/NotificationContext.tsx",
+    "frontend/src/contexts/ThemeContext.tsx",
+    "frontend/src/hooks/useActor.ts",
+    "frontend/src/hooks/useCountUp.ts",
+    "frontend/src/hooks/useInternetIdentity.ts",
+    "frontend/src/hooks/useLiveClock.ts",
+    "frontend/src/hooks/useQueries.ts",
+    "frontend/src/index.css",
+    "frontend/src/lib/mockData.ts",
+    "frontend/src/main.tsx",
+    "frontend/src/pages/BusinessImpact.tsx",
+    "frontend/src/pages/ComponentAnalysis.tsx",
+    "frontend/src/pages/FleetOverview.tsx",
+    "frontend/src/pages/HistoricalAnalytics.tsx",
+    "frontend/src/pages/TurbineDeepDive.tsx",
+    "frontend/src/utils/fileDownload.ts",
+    "frontend/src/utils/reportGenerators.ts",
+    "frontend/src/utils/urlParams.ts",
+    "frontend/tailwind.config.js",
+    "project_state.json"
+  ]
+}

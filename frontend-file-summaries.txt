@@ -1,0 +1,5 @@
+{
+  "frontend/src/components/business/ModelValidationSection.tsx": "Model validation panel with confusion matrix, threshold slider, ROC curve, and PR curve charts. Fixes the `never[]` type inference by adding explicit `RocPoint[]` and `PrPoint[]` interface annotations to the curve generator functions.",
+  "frontend/src/components/analytics/EventSummaryPanel.tsx": "Summary stats panel showing animated event counts (failures, predicted, maintenance, retraining) for the selected date range in the Historical Analytics view.",
+  "frontend/src/components/analytics/ExportReportingCenter.tsx": "Export and reporting center with six report types (Executive Summary, Maintenance Plan, Performance Review, Fleet Health, Raw Sensor Data, SHAP Values), each with a generate button, loading spinner, and client-side CSV/TXT file download."
+}

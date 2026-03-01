@@ -1,0 +1,523 @@
+{
+  "kind": "implementation_plan",
+  "version": "1.0",
+  "title": "Industrial Predictive Maintenance Dashboard for Wind Turbine Fleets - Frontend Implementation",
+  "requirements": [
+    {
+      "id": "REQ-2",
+      "summary": "Build multi-level React navigation structure with persistent dark-theme sidebar, top bar with live status indicators, and global search",
+      "acceptanceCriteria": [
+        "All five dashboard views are accessible from sidebar navigation with active state highlighting",
+        "Top bar shows pulsing green dot, live clock updating every second, and last update timestamp",
+        "Notification bell shows a counter badge with unread alert count",
+        "Global search input accepts turbine IDs and shows autocomplete dropdown",
+        "Navigation persists across all views without page reload"
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/App.tsx",
+          "operation": "modify",
+          "description": "Add React Router setup with five routes: FleetOverview (default '/'), TurbineDeepDive ('/turbine/:id?'), BusinessImpact ('/business'), ComponentAnalysis ('/component/:type?'), and HistoricalAnalytics ('/analytics'). Wrap the app with navigation layout component. Use the authorization component to enforce user authentication before showing any dashboard views."
+        },
+        {
+          "path": "frontend/src/components/layout/DashboardLayout.tsx",
+          "operation": "create",
+          "description": "Create persistent layout component with dark-theme sidebar (#1E1E1E background) and top bar. Sidebar renders five navigation links with icons and active state highlighting (#2979FF accent). Top bar includes: pulsing green status dot (CSS keyframe animation), live clock (updates every second via setInterval), 'Last Model Update' timestamp, notification bell icon with unread counter badge, global search input with autocomplete dropdown, and dark/light mode toggle button. Verify the authorization component's usage instructions before implementing authentication guards."
+        },
+        {
+          "path": "frontend/src/components/layout/Sidebar.tsx",
+          "operation": "create",
+          "description": "Create sidebar component with navigation links to all five dashboard views. Apply active state styling using router location. Include collapse/expand functionality for responsive tablet mode (icon-only at 768px with tooltip labels)."
+        },
+        {
+          "path": "frontend/src/components/layout/TopBar.tsx",
+          "operation": "create",
+          "description": "Create top bar component with live status dot (CSS pulse animation), real-time clock (useEffect with setInterval updating every 1000ms), last update timestamp, notification bell with badge counter (using notification context), global search autocomplete (filters turbine IDs T-00 to T-21), and theme toggle button."
+        },
+        {
+          "path": "frontend/src/hooks/useLiveClock.ts",
+          "operation": "create",
+          "description": "Create custom hook that returns current date/time string updated every second using setInterval cleanup pattern."
+        },
+        {
+          "path": "frontend/src/contexts/NotificationContext.tsx",
+          "operation": "create",
+          "description": "Create React context provider for notification state management: unread count, notification list (CRITICAL/WARNING/INFO categories), mark as read, dismiss actions. Pre-populate with 8 mock notifications reflecting fleet state."
+        }
+      ]
+    },
+    {
+      "id": "REQ-3",
+      "summary": "Implement Fleet Overview dashboard with KPI cards, interactive SVG wind farm map, and health-based turbine markers",
+      "acceptanceCriteria": [
+        "Four KPI cards render in a responsive top row with correct mock data values",
+        "Fleet health gauge animates from 0 to the score on load",
+        "Critical turbine counter pulses with a red animation",
+        "SVG wind farm map renders all 22 turbines in a grid layout with health-based colors",
+        "Hover popup shows all 7 required data fields",
+        "Clicking a turbine marker navigates to Turbine Deep Dive with that turbine pre-selected"
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/pages/FleetOverview.tsx",
+          "operation": "create",
+          "description": "Create Fleet Overview page component. Fetch fleet metrics and all turbines using getAllTurbines() and getFleetMetrics() backend methods. Render four KPI cards in top row, then WindFarmMap and RiskPriorityQueue in two-column layout below. Use the generated image frontend/public/assets/generated/wind-farm-hero.dim_1600x900.png as a background for the map panel. Apply #2A2A2A card background with hover transitions."
+        },
+        {
+          "path": "frontend/src/components/fleet/KpiCardGrid.tsx",
+          "operation": "create",
+          "description": "Create grid component rendering four KPI cards: (1) Fleet Health Overall with animated gauge and trend indicator, (2) Turbines at Risk with color-coded animated counters (pulsing red for critical count), (3) Predicted Failures Next 30 Days with count and mini calendar heatmap, (4) Maintenance Economics with projected YTD savings, ROI gauge (340%), and sparkline trend. Use CSS keyframe animations for counter roll-up on mount."
+        },
+        {
+          "path": "frontend/src/components/fleet/WindFarmMap.tsx",
+          "operation": "create",
+          "description": "Create SVG-based wind farm map component (no external map services). Render 22 turbine markers in a 5x5 grid layout, positioned within an SVG viewBox. Color-code markers by health status: green (#00C853) for healthy, amber (#FF9100) for warning, red (#D50000) for critical. On hover, render a popup card overlay showing turbine ID, health score, risk level, failure probability, days to failure, top issue, and recommended action. On click, navigate to /turbine/:id. Use the generated hero image as a CSS background for the map container."
+        },
+        {
+          "path": "frontend/src/components/fleet/TurbineMarker.tsx",
+          "operation": "create",
+          "description": "Create SVG turbine marker component that renders a circle with health-based color fill. Accept position (x, y), turbine data, and onClick/onHover callbacks as props. Apply hover scale transform."
+        },
+        {
+          "path": "frontend/src/components/fleet/TurbinePopupCard.tsx",
+          "operation": "create",
+          "description": "Create popup card component displaying turbine quick info: ID, health score, risk level, failure probability, RUL (days to failure), top issue, and recommended action. Position absolutely on hover near marker. Use #2A2A2A background with subtle shadow."
+        }
+      ]
+    },
+    {
+      "id": "REQ-4",
+      "summary": "Add Risk Priority Queue panel with urgency-sorted turbine cards showing SHAP insights and action buttons",
+      "acceptanceCriteria": [
+        "Priority queue panel is visible alongside the map on the Fleet Overview view",
+        "Cards are sorted with CRITICAL turbines first, then WARNING",
+        "Each card shows all specified fields including SHAP bullet points",
+        "Dismiss removes the card from the panel without page reload",
+        "Investigate button navigates to Turbine Deep Dive for the correct turbine"
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/components/fleet/RiskPriorityQueue.tsx",
+          "operation": "create",
+          "description": "Create priority queue panel component rendering turbine cards sorted by risk level (CRITICAL first, then WARNING). Display header '🚨 ACTION REQUIRED - NEXT 24 HOURS'. Each card shows: turbine ID, status badge, health score with 6-hour change, failure probability, estimated RUL, primary issue, confidence level, SHAP insight bullet points, and three action buttons: Schedule Now, Investigate (navigate to /turbine/:id), Dismiss (remove from session state). Use useState to manage dismissed cards array. Apply #2A2A2A card background."
+        },
+        {
+          "path": "frontend/src/components/fleet/PriorityTurbineCard.tsx",
+          "operation": "create",
+          "description": "Create individual priority card component with all specified fields, SHAP insights as bullet list, and three action buttons. Apply status-based border color (#D50000 for critical, #FF9100 for warning). Schedule Now updates session state and shows toast notification."
+        }
+      ]
+    },
+    {
+      "id": "REQ-5",
+      "summary": "Implement Turbine Deep Dive dashboard with selector, quick stats bar, and three linked time-series chart panels using Recharts",
+      "acceptanceCriteria": [
+        "Turbine selector dropdown updates all panels when a different turbine is chosen",
+        "Quick stats bar renders all 7 fields with correct values for selected turbine",
+        "Health Score chart renders colored background zones and fleet average overlay line",
+        "Brush selector on health chart allows zoom and pans all three charts in sync",
+        "Failure probability chart renders filled area with threshold line and shaded confidence band",
+        "RUL chart renders step-down degradation with milestone markers at 7d, 14d, 30d"
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/pages/TurbineDeepDive.tsx",
+          "operation": "create",
+          "description": "Create Turbine Deep Dive page component. Use route param :id or default to T-00. Fetch turbine data using getTurbine(id) backend method. Render turbine selector dropdown (T-00 to T-21), quick stats bar, three time-series chart panels, sensor grid (REQ-6), SHAP panel (REQ-7), and maintenance recommendations panel (REQ-8) in vertical layout. Use useState for selected turbine ID and brush zoom range."
+        },
+        {
+          "path": "frontend/src/components/turbine/TurbineSelector.tsx",
+          "operation": "create",
+          "description": "Create dropdown selector component listing turbine IDs T-00 to T-21. On change, update parent state and navigate to /turbine/:id. Style with #2979FF active state."
+        },
+        {
+          "path": "frontend/src/components/turbine/QuickStatsBar.tsx",
+          "operation": "create",
+          "description": "Create horizontal stats bar component displaying 7 fields: current status badge, health score mini-gauge, power output, wind speed, ambient temperature, days since last maintenance, and next scheduled maintenance date. Use monospace font for numerical values."
+        },
+        {
+          "path": "frontend/src/components/turbine/HealthScoreChart.tsx",
+          "operation": "create",
+          "description": "Create Recharts line chart component for 30-day health score timeline. Render colored background zones (green/amber/red) using ReferenceArea, fleet average overlay line, maintenance event markers as ReferenceDot, and Recharts Brush component for zoom selection. Accept brushRange state and setBrushRange callback to sync with sibling charts."
+        },
+        {
+          "path": "frontend/src/components/turbine/FailureProbabilityChart.tsx",
+          "operation": "create",
+          "description": "Create Recharts area chart component for failure probability timeline. Render filled area with gradient, 0.038 threshold line as ReferenceLine, confidence interval shading using Area with lower opacity, and dual Y-axis (probability + health score). Sync with brush zoom range from parent state."
+        },
+        {
+          "path": "frontend/src/components/turbine/RulPredictionChart.tsx",
+          "operation": "create",
+          "description": "Create Recharts step line chart component for RUL prediction timeline. Render step-down degradation line, confidence bands as shaded Area, and milestone markers at 7d, 14d, 30d using ReferenceLine with labels. Sync with brush zoom range from parent state."
+        }
+      ]
+    },
+    {
+      "id": "REQ-6",
+      "summary": "Add 3x3 sensor grid displaying 9 sensor cards with sparklines and status badges",
+      "acceptanceCriteria": [
+        "Nine sensor cards render in a 3-column responsive grid",
+        "Each card shows current value, baseline, delta, sparkline, and status badge",
+        "Status badge color matches the design spec (red=critical, amber=warning, blue=monitor, green=normal)",
+        "Clicking a sensor card navigates to Component Analysis view for that component",
+        "Gearbox temperature card shows CRITICAL status with +13°C delta for turbine T-10"
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/components/turbine/SensorGrid.tsx",
+          "operation": "create",
+          "description": "Create 3x3 responsive grid component rendering 9 SensorCard components for: Gearbox Temperature, Generator RPM, Power Efficiency, Vibration Level, Phase Current Imbalance, Drivetrain Ratio, Turbulence Intensity, Reactive Power Ratio, and Overall Health Indicator. Extract sensor data from latest sensorReadings array. Map sensor names to component types for navigation. Apply 3-column grid (responsive to 2-column on tablet)."
+        },
+        {
+          "path": "frontend/src/components/turbine/SensorCard.tsx",
+          "operation": "create",
+          "description": "Create sensor card component displaying current value, baseline/expected value, deviation/delta, 24-hour sparkline mini-chart (using Recharts LineChart), and color-coded status badge (CRITICAL/WARNING/MONITOR/NORMAL). On click, navigate to /component/:type where type maps to component category (gearbox, generator, blade). Use #2A2A2A card background with hover scale transition. Apply monospace font to numerical values."
+        }
+      ]
+    },
+    {
+      "id": "REQ-7",
+      "summary": "Add SHAP Explanation Panel with waterfall chart and human-readable feature translations",
+      "acceptanceCriteria": [
+        "Waterfall chart renders base value, feature contributions, and final prediction in correct order",
+        "Positive contributors render in red, negative in blue",
+        "Human-readable bullet translations appear for all top features",
+        "Feature importance bar chart ranks features correctly",
+        "All values update when a different turbine is selected"
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/components/turbine/ShapExplanationPanel.tsx",
+          "operation": "create",
+          "description": "Create SHAP panel component below sensor grid. Fetch shapContributions array from turbine data. Render horizontal waterfall bar chart using Recharts BarChart showing base value (0.15 fleet average), top 10 feature contributions (red for positive/risk-increasing, blue for negative/risk-decreasing), and final prediction value. Below chart, render human-readable translations as bullet points (e.g., 'Gearbox is 13°C hotter than normal'). Include secondary feature importance bar chart. Use #2A2A2A panel background."
+        },
+        {
+          "path": "frontend/src/components/turbine/ShapWaterfallChart.tsx",
+          "operation": "create",
+          "description": "Create Recharts waterfall bar chart component rendering SHAP values. Map shapContributions array to stacked bars starting from base value. Color bars based on sign: positive contributions #D50000 (red), negative #2979FF (blue). Display final prediction value at end of waterfall."
+        },
+        {
+          "path": "frontend/src/components/turbine/FeatureImportanceChart.tsx",
+          "operation": "create",
+          "description": "Create Recharts horizontal bar chart component ranking features by absolute SHAP contribution magnitude. Use gradient color from high to low importance."
+        }
+      ]
+    },
+    {
+      "id": "REQ-8",
+      "summary": "Add Maintenance Recommendations panel with prioritized action groups, required parts list, and Schedule Now button",
+      "acceptanceCriteria": [
+        "Three priority groups render with correct action items and time estimates",
+        "Required Parts section lists all parts with correct availability status indicators",
+        "Schedule Now button updates the turbine's status and shows a confirmation toast",
+        "Scheduled state persists within the session"
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/components/turbine/MaintenanceRecommendationsPanel.tsx",
+          "operation": "create",
+          "description": "Create recommendations panel component rendering three priority groups: Priority 1 (within 24 hours), Priority 2 (within 7 days), Priority 3 (next scheduled maintenance). Each group displays action items with estimated time. Include Required Parts section listing parts with availability status (In Stock / Order Needed / Available). Render Schedule Now button that updates session state (useState or sessionStorage) and shows toast notification using a toast library or custom component. Apply #2A2A2A panel background."
+        },
+        {
+          "path": "frontend/src/components/turbine/ActionPriorityGroup.tsx",
+          "operation": "create",
+          "description": "Create priority group component rendering action items list with time estimates and status badges. Use color coding for priority levels."
+        }
+      ]
+    },
+    {
+      "id": "REQ-9",
+      "summary": "Implement Business Impact dashboard with financial metric cards and interactive savings-by-turbine bar chart",
+      "acceptanceCriteria": [
+        "Four metric cards render with all specified values",
+        "Donut chart renders cost avoidance breakdown with correct segment proportions",
+        "Savings by turbine bar chart renders all 22 turbines on X-axis",
+        "Hover tooltip on bar chart shows exact savings and failures prevented",
+        "Bars are color-coded from high (green) to low (gray)",
+        "Clicking a bar navigates to that turbine's Deep Dive view"
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/pages/BusinessImpact.tsx",
+          "operation": "create",
+          "description": "Create Business Impact page component. Fetch fleet metrics using getFleetMetrics() backend method. Render four top-row metric cards: (1) Savings Realized with monthly/quarterly/YTD values and sparkline, (2) Cost Avoidance Breakdown with donut chart (Gearbox $1.2B, Blade $890M, Generator $650M, Other $960M), (3) False Alarm Cost with total alarms and downward trend, (4) ROI Metrics with development cost, net savings, ROI %, payback period. Below cards, render SavingsByTurbineChart, CostBenefitMatrix (REQ-10), and ModelValidation (REQ-11) sections."
+        },
+        {
+          "path": "frontend/src/components/business/FinancialMetricCards.tsx",
+          "operation": "create",
+          "description": "Create grid component rendering four financial metric cards with all specified values. Use Recharts for sparklines and donut chart. Apply #2A2A2A card background with animated number counters on mount."
+        },
+        {
+          "path": "frontend/src/components/business/SavingsByTurbineChart.tsx",
+          "operation": "create",
+          "description": "Create Recharts bar chart component with turbines (T-00 to T-21) on X-axis and savings in millions on Y-axis. Apply color gradient from high (green #00C853) to low (gray). On hover, show tooltip with exact savings and failures prevented. On click, navigate to /turbine/:id. Use stacked bars by component type if available."
+        }
+      ]
+    },
+    {
+      "id": "REQ-10",
+      "summary": "Add Cost-Benefit Analysis Matrix as 2x2 scatter/bubble chart with quadrant-based decision logic",
+      "acceptanceCriteria": [
+        "Four quadrants render with correct color coding and labels",
+        "All 22 turbines appear as bubbles at correct positions based on failure probability and cost data",
+        "Bubble size inversely correlates with RUL (lower RUL = smaller bubble)",
+        "Hover shows turbine ID, probability, cost, and RUL",
+        "Quadrant boundaries are visible with dashed lines"
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/components/business/CostBenefitMatrix.tsx",
+          "operation": "create",
+          "description": "Create 2x2 scatter/bubble chart component using Recharts ScatterChart. Y-axis: failure probability (low to high), X-axis: failure cost (low to high). Plot all 22 turbines as bubbles sized inversely by RUL. Color-code quadrants: Q1 top-right ACT NOW (red #D50000), Q2 top-left SCHEDULE (orange #FF9100), Q3 bottom-right MONITOR (yellow #FFC107), Q4 bottom-left ROUTINE (green #00C853). Render quadrant labels and turbine ID lists. Use ReferenceLine for dashed quadrant boundaries. On hover, show tooltip with turbine details. On click, navigate to /turbine/:id."
+        }
+      ]
+    },
+    {
+      "id": "REQ-11",
+      "summary": "Add Model Validation section with confusion matrix, ROC curve, and PR curve with interactive threshold slider",
+      "acceptanceCriteria": [
+        "Confusion matrix 2x2 grid renders with correct values and color coding (TP/TN green, FP red, FN dark red)",
+        "Precision and Recall metrics are calculated correctly from the matrix values",
+        "ROC curve renders model line and random classifier diagonal",
+        "PR curve renders with operating point marker",
+        "Threshold slider updates operating point position on both curve charts"
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/components/business/ModelValidationSection.tsx",
+          "operation": "create",
+          "description": "Create model validation section component with three sub-panels: ConfusionMatrix, RocCurve, and PrCurve. Fetch confusion matrix values (TP=2847, TN=38291, FP=4102, FN=0) and AUC scores from fleet metrics. Calculate Precision (41%) and Recall (100%) from matrix values. Include threshold slider (useState) that updates operating point on both curve charts. Apply #2A2A2A panel backgrounds."
+        },
+        {
+          "path": "frontend/src/components/business/ConfusionMatrix.tsx",
+          "operation": "create",
+          "description": "Create 2x2 confusion matrix grid component displaying TP, TN, FP, FN values with color coding: TP/TN green (#00C853), FP red (#D50000), FN dark red (#8B0000). Calculate and display Precision and Recall metrics below the matrix."
+        },
+        {
+          "path": "frontend/src/components/business/RocCurve.tsx",
+          "operation": "create",
+          "description": "Create Recharts line chart component rendering ROC curve (model AUC 0.89) and random classifier diagonal line. Add operating point marker that updates position based on threshold prop. Display AUC value in chart legend."
+        },
+        {
+          "path": "frontend/src/components/business/PrCurve.tsx",
+          "operation": "create",
+          "description": "Create Recharts line chart component rendering Precision-Recall curve (PR-AUC 0.66). Add operating point marker that updates position based on threshold prop. Display PR-AUC value in chart legend."
+        }
+      ]
+    },
+    {
+      "id": "REQ-12",
+      "summary": "Implement Component Analysis dashboard with selector switching between Gearbox, Generator, and Blade/Rotor detailed views",
+      "acceptanceCriteria": [
+        "Component selector switches between Gearbox, Generator, and Blade/Rotor views",
+        "Gearbox view renders temperature trend with actual vs expected lines and threshold overlay",
+        "Gearbox bearing health panel shows three bearing temperature values",
+        "Generator phase current balance chart shows L1/L2/L3 values",
+        "Blade view renders pitch angle deviation and rotor speed consistency",
+        "All views show a RUL card with confidence and cost estimate"
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/pages/ComponentAnalysis.tsx",
+          "operation": "create",
+          "description": "Create Component Analysis page component. Use route param :type or default to 'gearbox'. Render component selector (Gearbox, Generator, Blade/Rotor) that navigates to /component/:type. Conditionally render GearboxAnalysis, GeneratorAnalysis, or BladeRotorAnalysis component based on selected type. Fetch turbine data to extract component-specific sensor readings."
+        },
+        {
+          "path": "frontend/src/components/component/ComponentSelector.tsx",
+          "operation": "create",
+          "description": "Create tab selector component for three component types. On change, navigate to /component/:type. Apply #2979FF active tab styling."
+        },
+        {
+          "path": "frontend/src/components/component/GearboxAnalysis.tsx",
+          "operation": "create",
+          "description": "Create Gearbox analysis component rendering: 30-day temperature trend chart (actual vs expected with alert threshold lines using Recharts), bearing health panel showing high/intermediate/low-speed bearing temperatures, RUL card (45 days, 75% confidence, replacement cost $450,000), and degradation rate indicator. Extract gearboxTemp from sensorReadings. Apply #2A2A2A card backgrounds."
+        },
+        {
+          "path": "frontend/src/components/component/GeneratorAnalysis.tsx",
+          "operation": "create",
+          "description": "Create Generator analysis component rendering: stator/rotor temperature trends (Recharts line chart), phase current balance visualization (L1/L2/L3 bar chart using phaseCurrent data), reactive power trend (using reactivePowerRatio), and cooling efficiency metric. Include RUL card. Apply #2A2A2A card backgrounds."
+        },
+        {
+          "path": "frontend/src/components/component/BladeRotorAnalysis.tsx",
+          "operation": "create",
+          "description": "Create Blade/Rotor analysis component rendering: pitch angle deviation gauge, rotor speed consistency chart (using rpm data), aerodynamic efficiency metric (using powerEfficiency), and imbalance detection indicator (using vibration data). Include RUL card. Apply #2A2A2A card backgrounds."
+        },
+        {
+          "path": "frontend/src/components/component/RulCard.tsx",
+          "operation": "create",
+          "description": "Create reusable RUL card component displaying remaining useful life (days), confidence percentage, replacement cost estimate, and status indicator. Use monospace font for numerical values."
+        }
+      ]
+    },
+    {
+      "id": "REQ-13",
+      "summary": "Implement Historical Analytics dashboard with interactive 12-month timeline, event markers, date range controls, and Compare Periods feature",
+      "acceptanceCriteria": [
+        "Timeline renders 12 months of mock event data with correct colored markers",
+        "Preset date range buttons (7D, 30D, 90D, 1Y) filter the timeline display",
+        "Brush selector enables zoom and updates the summary stats panel",
+        "Summary panel shows correct event counts for each category in the selected range",
+        "Compare Periods toggle adds a second period overlay with dashed lines"
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/pages/HistoricalAnalytics.tsx",
+          "operation": "create",
+          "description": "Create Historical Analytics page component. Generate 12 months of mock event data with timestamps and event types (actual failures, predicted failures, maintenance events, model retraining). Render EventTimeline component with preset date range buttons (7D, 30D, 90D, 1Y) and custom date range picker. Below timeline, render EventSummaryPanel showing event counts by category for selected range. Include ExportReportingCenter component (REQ-14). Use useState for date range and compare periods toggle."
+        },
+        {
+          "path": "frontend/src/components/analytics/EventTimeline.tsx",
+          "operation": "create",
+          "description": "Create full-width Recharts line/scatter chart component spanning 12 months. Render event markers: red dots for actual failures, yellow for predicted failures, blue for maintenance events, green for model retraining. Include Recharts Brush for zoom selection. Accept dateRange and comparePeriods props. When comparePeriods is true, overlay a second period with dashed line style. Apply #2A2A2A chart background."
+        },
+        {
+          "path": "frontend/src/components/analytics/DateRangeControls.tsx",
+          "operation": "create",
+          "description": "Create control panel component with preset buttons (7D, 30D, 90D, 1Y), custom date range picker (using HTML date inputs or a date picker library), and Compare Periods toggle switch. On change, update parent state to filter timeline. Apply #2979FF active button styling."
+        },
+        {
+          "path": "frontend/src/components/analytics/EventSummaryPanel.tsx",
+          "operation": "create",
+          "description": "Create summary stats panel component below timeline. Display event counts by category (actual failures, predicted failures, maintenance events, model retraining) for the selected date range. Calculate counts from filtered event data. Apply #2A2A2A panel background with animated counters."
+        }
+      ]
+    },
+    {
+      "id": "REQ-14",
+      "summary": "Add Export & Reporting Center with report generation and client-side file download",
+      "acceptanceCriteria": [
+        "All five report types are listed with name, description, and Generate button",
+        "Clicking Generate shows a loading spinner for at least 1 second",
+        "A file download is triggered with appropriate filename and format (CSV or JSON)",
+        "Success toast notification appears after download completes",
+        "Raw data exports include turbine ID, timestamp, all sensor fields"
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/components/analytics/ExportReportingCenter.tsx",
+          "operation": "create",
+          "description": "Create export/reporting panel component listing five report types: Executive Summary (CSV), Weekly Maintenance Plan (CSV), Monthly Performance Review (CSV), Annual Fleet Health Report (CSV), Raw Data Export (CSV/JSON). Each report has a Generate button. On click, show loading spinner (useState + setTimeout for 1s delay), then trigger client-side file download using Blob and URL.createObjectURL. Generate mock/actual CSV or JSON data from fleet/turbine data. Show success toast notification after download. Apply #2A2A2A panel background."
+        },
+        {
+          "path": "frontend/src/utils/reportGenerators.ts",
+          "operation": "create",
+          "description": "Create utility functions for generating report data: generateExecutiveSummary(), generateMaintenancePlan(), generatePerformanceReview(), generateFleetHealthReport(), generateRawDataExport(). Each function accepts turbine/fleet data and returns formatted CSV or JSON string. Include all sensor fields in raw data export."
+        },
+        {
+          "path": "frontend/src/utils/fileDownload.ts",
+          "operation": "create",
+          "description": "Create utility function for triggering browser file download: downloadFile(content: string, filename: string, mimeType: string). Use Blob and URL.createObjectURL to create download link and trigger click programmatically."
+        }
+      ]
+    },
+    {
+      "id": "REQ-15",
+      "summary": "Implement Notification Center panel with categorized alerts, read/unread status, and dismiss actions",
+      "acceptanceCriteria": [
+        "Bell icon opens notification dropdown on click",
+        "At least 8 pre-populated notifications across all three categories",
+        "Unread notifications have a highlighted background",
+        "Dismissing a notification removes it from the list",
+        "Mark All Read sets all to read and resets the badge counter to 0",
+        "Clicking a notification navigates to the relevant turbine view"
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/components/notifications/NotificationCenter.tsx",
+          "operation": "create",
+          "description": "Create notification dropdown panel component (positioned absolutely below bell icon). Fetch notifications from NotificationContext. Render categorized lists: CRITICAL (red), WARNING (amber), INFO (blue). Each notification shows turbine ID, issue description, timestamp, and read/unread indicator. Include Mark All Read button and individual dismiss buttons. On notification click, navigate to /turbine/:id and mark as read. Apply #2A2A2A dropdown background with max-height scroll."
+        },
+        {
+          "path": "frontend/src/components/notifications/NotificationItem.tsx",
+          "operation": "create",
+          "description": "Create notification item component rendering turbine ID, issue text, timestamp, and read/unread background highlight. Accept onClick and onDismiss callbacks. Apply category-based left border color."
+        }
+      ]
+    },
+    {
+      "id": "REQ-16",
+      "summary": "Apply dark industrial visual theme with specified color palette, typography, micro-interactions, and dark/light mode toggle",
+      "acceptanceCriteria": [
+        "Background is #1E1E1E in dark mode with correct card contrast (#2A2A2A)",
+        "All three status colors (#00C853, #FF9100, #D50000) are applied consistently across all views",
+        "Electric blue (#2979FF) is used for all interactive elements, buttons, and active states",
+        "Monospace font renders on all numerical values",
+        "Critical badges pulse with a CSS keyframe animation",
+        "KPI numbers animate counting up from 0 on view load",
+        "Dark/light mode toggle switches theme across all components",
+        "Card hover states include a scale transform and elevated shadow transition"
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/index.css",
+          "operation": "modify",
+          "description": "Define CSS custom properties (CSS variables) for the dark industrial theme: --bg-app: #1E1E1E, --bg-card: #2A2A2A, --color-healthy: #00C853, --color-warning: #FF9100, --color-critical: #D50000, --color-accent: #2979FF. Add light mode overrides using [data-theme='light'] selector. Define @keyframes for pulse animation (critical badges) and counter roll-up animation. Add global card hover transition styles (scale + shadow). Import Montserrat or Roboto for headers and a monospace font (JetBrains Mono or system monospace) for numerical values."
+        },
+        {
+          "path": "frontend/tailwind.config.js",
+          "operation": "modify",
+          "description": "Extend Tailwind theme with custom colors matching the dark industrial palette: 'app-bg': '#1E1E1E', 'card-bg': '#2A2A2A', 'healthy': '#00C853', 'warning': '#FF9100', 'critical': '#D50000', 'accent': '#2979FF'. Add custom font families for headers (Montserrat/Roboto Bold) and monospace (JetBrains Mono). Configure dark mode strategy using class or data-attribute."
+        },
+        {
+          "path": "frontend/src/contexts/ThemeContext.tsx",
+          "operation": "create",
+          "description": "Create React context provider for theme state management. Use useState('dark') for theme mode and persist to localStorage. Provide toggleTheme function that switches between 'dark' and 'light' and updates document.documentElement.dataset.theme. Wrap app with ThemeProvider in App.tsx."
+        },
+        {
+          "path": "frontend/src/hooks/useCountUp.ts",
+          "operation": "create",
+          "description": "Create custom hook for animated number counter. Accept target value and duration. Use useEffect with requestAnimationFrame to animate from 0 to target value over duration. Return current animated value for rendering."
+        },
+        {
+          "path": "frontend/src/App.tsx",
+          "operation": "modify",
+          "description": "Wrap the application with ThemeProvider to enable dark/light mode toggle across all components."
+        }
+      ]
+    },
+    {
+      "id": "REQ-17",
+      "summary": "Ensure responsive layout for tablet viewports with collapsed sidebar, reflowed grids, and touch-friendly tap targets",
+      "acceptanceCriteria": [
+        "At 768px viewport, sidebar collapses to icon-only mode",
+        "KPI cards reflow to 2-per-row on tablet",
+        "Sensor grid reflows to 2 columns on tablet",
+        "Time-series panels stack vertically on tablet",
+        "Risk priority queue is accessible via a floating action button that opens a bottom drawer",
+        "All buttons and interactive targets are at minimum 44px in height"
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/index.css",
+          "operation": "modify",
+          "description": "Add responsive CSS media queries for tablet (768px–1024px): collapse sidebar to icon-only width (with tooltips on hover), reflow KPI cards to 2-column grid, reflow sensor grid to 2-column, stack time-series chart panels vertically. Ensure all interactive elements (buttons, links, cards) have minimum 44px height/width for touch targets. Add styles for floating action button and bottom drawer on tablet."
+        },
+        {
+          "path": "frontend/src/components/layout/Sidebar.tsx",
+          "operation": "modify",
+          "description": "Add responsive behavior: at 768px, collapse to icon-only mode showing only navigation icons. On hover, show tooltip labels positioned to the right. Use CSS transitions for smooth collapse animation."
+        },
+        {
+          "path": "frontend/src/components/fleet/RiskPriorityQueue.tsx",
+          "operation": "modify",
+          "description": "Add responsive behavior: at 768px, hide default panel and show a floating action button (FAB) in bottom-right corner. On FAB click, open a bottom drawer (slide-up animation) displaying the priority queue. Include close button in drawer header."
+        }
+      ]
+    },
+    {
+      "id": "REQ-18",
+      "summary": "Integrate generated wind farm hero image as Fleet Overview map panel background",
+      "acceptanceCriteria": [
+        "Generated image is used as a background or decorative element in the Fleet Overview map panel",
+        "Image renders without stretching at all supported viewport widths"
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/components/fleet/WindFarmMap.tsx",
+          "operation": "modify",
+          "description": "Add CSS background-image property to map container using the generated image at frontend/public/assets/generated/wind-farm-hero.dim_1600x900.png. Set background-size: cover and background-position: center to prevent stretching. Apply semi-transparent dark overlay (#1E1E1E with 60% opacity) to ensure turbine markers remain visible over the background image."
+        }
+      ]
+    }
+  ]
+}
